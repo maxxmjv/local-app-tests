@@ -1,6 +1,6 @@
 // tests/api.spec.ts
 import { test, expect } from '@playwright/test';
-import { StatusCodes } from "http-status-codes";
+import { StatusCodes } from "http-status-codes"; // Библиотека импортирована
 
 let baseURL: string = 'http://localhost:3000/users';
 
@@ -15,10 +15,11 @@ test.describe('User management API', () => {
 
     let createdUser: User;
 
-    test.beforeEach(async ({ request }) => {
+    test.beforeEach(async ({request}) => {
         const createResponse = await request.post(`${baseURL}`);
+        expect(createResponse.status()).toBe(StatusCodes.CREATED);
         createdUser = await createResponse.json();
-    });
+    })
 
     test('find user: should return a user by ID', async ({ request }) => {
         const searchResponse = await request.get(`${baseURL}/${createdUser.id}`);
@@ -27,7 +28,7 @@ test.describe('User management API', () => {
         expect(searchResponse.status()).toBe(StatusCodes.OK);
         expect(foundUser.id).toBe(createdUser.id);
         expect(foundUser.name).toBe(createdUser.name);
-        expect(foundUser.email).toBe(createdUser.email);
+        expect(foundUser.email).toBe(createdUser.email)
         expect(foundUser.phone).toBe(createdUser.phone);
     });
 
@@ -39,6 +40,7 @@ test.describe('User management API', () => {
     });
 
     test('create user: should add a new user', async ({ request }) => {
+
         expect(createdUser.id).not.toBeUndefined();
         expect(createdUser.id).toBeGreaterThan(0);
         expect(createdUser.id).toBeLessThanOrEqual(100);
@@ -53,7 +55,6 @@ test.describe('User management API', () => {
     });
 
     test('delete user: should return 404 if user not found', async ({ request }) => {
-
         const response = await request.delete(`${baseURL}/${createdUser.id}`);
         expect(response.status()).toBe(StatusCodes.OK);
 
